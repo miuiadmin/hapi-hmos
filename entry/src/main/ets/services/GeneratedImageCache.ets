@@ -94,11 +94,11 @@ export class GeneratedImageCache {
     const hash: string = hashKey(key);
     const ext: string = extensionForMime(mimeType);
     const filePath: string = `${this.cacheDir}/${buildFileName(hash, ext)}`;
-    const file = fileIo.openSync(filePath, fileIo.OpenMode.CREATE | fileIo.OpenMode.WRITE_ONLY);
+    const file: fileIo.File = await fileIo.open(filePath, fileIo.OpenMode.CREATE | fileIo.OpenMode.WRITE_ONLY);
     try {
-      fileIo.writeSync(file.fd, buffer);
+      await fileIo.write(file.fd, buffer);
     } finally {
-      fileIo.closeSync(file);
+      await fileIo.close(file);
     }
     this.memoryIndex.set(hash, filePath);
     this.registerSessionHash(key, hash);

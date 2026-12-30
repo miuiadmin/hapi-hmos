@@ -106,21 +106,16 @@ export struct GeneratedImageCard {
         this.saving = false;
         return;
       }
-      // 读盘缓存字节
-      const stat: fileIo.Stat = fileIo.statSync(this.filePath);
-      const buf: ArrayBuffer = new ArrayBuffer(stat.size);
-      const src = fileIo.openSync(this.filePath, fileIo.OpenMode.READ_ONLY);
+      const src: fileIo.File = await fileIo.open(this.filePath, fileIo.OpenMode.READ_ONLY);
       try {
-        fileIo.readSync(src.fd, buf);
+        const dest: fileIo.File = await fileIo.open(uris[0], fileIo.OpenMode.READ_WRITE);
+        try {
+          await fileIo.copyFile(src.fd, dest.fd);
+        } finally {
+          await fileIo.close(dest);
+        }
       } finally {
-        fileIo.closeSync(src);
-      }
-      // 写入用户选定文件
-      const dest = fileIo.openSync(uris[0], fileIo.OpenMode.READ_WRITE);
-      try {
-        fileIo.writeSync(dest.fd, buf);
-      } finally {
-        fileIo.closeSync(dest);
+        await fileIo.close(src);
       }
     } catch (e) {
       this.saveError = t('genImage.downloadFailed');
